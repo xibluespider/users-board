@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { User } from "./types";
 import { getUsers } from "./api";
+import * as xlsx from "xlsx";
 
 import {
   Table,
@@ -12,11 +13,30 @@ import {
 } from "@/shadcn/components/ui/table";
 import { Input } from "./shadcn/components/ui/input";
 import { Checkbox } from "./shadcn/components/ui/checkbox";
+import { Button } from "./shadcn/components/ui/button";
+import { Upload as ExportIcon } from "lucide-react";
 
 function App() {
   const [users, setUsers] = useState<User[]>([]);
   const [searchText, setSearchText] = useState<string>("");
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+
+  const handleExportExcel = () => {
+    if (selectedIds.size === 0) return;
+    const selectedUsers = users
+      .filter((user) => selectedIds.has(user.id))
+      .sort((a, b) => a.name.localeCompare(b.name));
+    const excelData = selectedUsers.map((user) => ({
+      Name: user.name,
+      Profession: user.profession,
+      Company: user.company,
+      Location: user.location,
+    }));
+    const worksheet = xlsx.utils.json_to_sheet(excelData);
+    const workbook = xlsx.utils.book_new();
+    xlsx.utils.book_append_sheet(workbook, worksheet, "worksheet");
+    xlsx.writeFile(workbook, "workbook.xlsx");
+  };
 
   const handleSelectAll = () => {
     if (selectedIds.size !== 0) {
@@ -106,6 +126,10 @@ function App() {
           </TableBody>
         </Table>
       ) : null}
+
+      <Button disabled={selectedIds.size === 0} onClick={handleExportExcel}>
+        <ExportIcon />
+      </Button>
     </div>
   );
 }
