@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { User } from "./types";
 import { getUsers } from "./api";
 
@@ -10,9 +10,24 @@ import {
   TableHeader,
   TableRow,
 } from "@/shadcn/components/ui/table";
+import { Input } from "./shadcn/components/ui/input";
 
 function App() {
   const [users, setUsers] = useState<User[]>([]);
+  const [searchText, setSearchText] = useState<string>("");
+
+  const filteredUsers = useMemo(() => {
+    if (!searchText) return users;
+
+    const lowerSearchText = searchText.toLowerCase();
+    return users.filter(
+      (user) =>
+        user.name.toLowerCase().includes(lowerSearchText) ||
+        user.profession.toLowerCase().includes(lowerSearchText) ||
+        user.company.toLowerCase().includes(lowerSearchText) ||
+        user.location.toLowerCase().includes(lowerSearchText),
+    );
+  }, [searchText, users]);
 
   useEffect(() => {
     const appEffect = async () => {
@@ -23,9 +38,15 @@ function App() {
   }, []);
 
   return (
-    <div className="flex h-full w-full flex-col items-center justify-center p-5">
+    <div className="flex h-full w-full flex-col space-y-5 p-5">
       <h1 className="w-full text-[50px]">Users</h1>
-      {users.length !== 0 ? (
+      <Input
+        className="w-90"
+        placeholder="Search"
+        value={searchText}
+        onChange={(e) => setSearchText(e.target.value)}
+      />
+      {filteredUsers.length !== 0 ? (
         <Table className="p-20">
           <TableHeader>
             <TableRow>
@@ -36,7 +57,7 @@ function App() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {users.map((user) => (
+            {filteredUsers.map((user) => (
               <TableRow key={user.id}>
                 <TableCell>{user.name}</TableCell>
                 <TableCell>{user.profession}</TableCell>
