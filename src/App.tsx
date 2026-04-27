@@ -14,7 +14,13 @@ import {
 import { Input } from "./shadcn/components/ui/input";
 import { Checkbox } from "./shadcn/components/ui/checkbox";
 import { Button } from "./shadcn/components/ui/button";
-import { Upload as ExportIcon, Trash as DeleteIcon } from "lucide-react";
+import {
+  FileSpreadsheet as ExportIcon,
+  Trash as DeleteIcon,
+  Menu as MenuIcon,
+  SquarePen as UpdateIcon,
+  Plus as AddIcon,
+} from "lucide-react";
 
 function App() {
   const [users, setUsers] = useState<User[]>([]);
@@ -90,7 +96,7 @@ function App() {
   }, []);
 
   return (
-    <div className="flex h-full w-full flex-col space-y-5 p-5">
+    <div className="mb-10 flex h-full w-full flex-col space-y-5 p-5">
       <h1 className="w-full text-[50px]">Users</h1>
       <Input
         className="w-90"
@@ -134,12 +140,37 @@ function App() {
         </Table>
       ) : null}
 
-      <Button disabled={selectedIds.size === 0} onClick={handleExportExcel}>
-        <ExportIcon />
-      </Button>
-      <Button disabled={selectedIds.size === 0} onClick={handleDelete}>
-        <DeleteIcon />
-      </Button>
+      <div id="fab-container" className="group fixed right-6 bottom-6 z-50">
+        <div
+          id="fab-menu"
+          className="invisible mb-3 flex scale-95 flex-col items-center space-y-2 opacity-0 transition-all duration-200 group-hover:visible group-hover:scale-100 group-hover:opacity-100"
+        >
+          <Button className="h-10 w-10">
+            <AddIcon className="size-5" />
+          </Button>
+          <Button className="h-10 w-10">
+            <UpdateIcon className="size-5" />
+          </Button>
+          <Button
+            className="h-10 w-10"
+            disabled={selectedIds.size === 0}
+            onClick={handleDelete}
+          >
+            <DeleteIcon className="size-5" />
+          </Button>
+          <Button
+            className="h-10 w-10"
+            disabled={selectedIds.size === 0}
+            onClick={handleExportExcel}
+          >
+            <ExportIcon className="size-5" />
+          </Button>
+        </div>
+
+        <Button id="fab-trigger" size="icon" className="h-14 w-14">
+          <MenuIcon className="size-5" />
+        </Button>
+      </div>
     </div>
   );
 }
