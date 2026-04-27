@@ -6,3 +6,9 @@ export async function getUsers(): Promise<User[]> {
   const usersList = await response.json();
   return usersList;
 }
+
+export async function deleteUsers(ids: Set<string>) {
+  for (const id of ids) {
+    await fetch(`${apiUrl}/${id}`, { method: "DELETE" });
+  }
+}

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { User } from "./types";
-import { getUsers } from "./api";
+import { deleteUsers, getUsers } from "./api";
 import * as xlsx from "xlsx";
 
 import {
@@ -14,12 +14,19 @@ import {
 import { Input } from "./shadcn/components/ui/input";
 import { Checkbox } from "./shadcn/components/ui/checkbox";
 import { Button } from "./shadcn/components/ui/button";
-import { Upload as ExportIcon } from "lucide-react";
+import { Upload as ExportIcon, Trash as DeleteIcon } from "lucide-react";
 
 function App() {
   const [users, setUsers] = useState<User[]>([]);
   const [searchText, setSearchText] = useState<string>("");
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+
+  const handleDelete = async () => {
+    await deleteUsers(selectedIds);
+    const remainingUsers = users.filter((user) => !selectedIds.has(user.id));
+    setSelectedIds(new Set());
+    setUsers(remainingUsers);
+  };
 
   const handleExportExcel = () => {
     if (selectedIds.size === 0) return;
@@ -129,6 +136,9 @@ function App() {
 
       <Button disabled={selectedIds.size === 0} onClick={handleExportExcel}>
         <ExportIcon />
+      </Button>
+      <Button disabled={selectedIds.size === 0} onClick={handleDelete}>
+        <DeleteIcon />
       </Button>
     </div>
   );
