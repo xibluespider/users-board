@@ -48,7 +48,7 @@ function App() {
       />
       {filteredUsers.length !== 0 ? (
         <Table className="p-20">
-          <TableHeader>
+          <TableHeader className="bg-blue-500">
             <TableRow>
               <TableHead>Name</TableHead>
               <TableHead>Profession</TableHead>
