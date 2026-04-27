@@ -11,10 +11,35 @@ import {
   TableRow,
 } from "@/shadcn/components/ui/table";
 import { Input } from "./shadcn/components/ui/input";
+import { Checkbox } from "./shadcn/components/ui/checkbox";
 
 function App() {
   const [users, setUsers] = useState<User[]>([]);
   const [searchText, setSearchText] = useState<string>("");
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+
+  const handleSelectAll = () => {
+    if (selectedIds.size !== 0) {
+      setSelectedIds(new Set());
+      return;
+    }
+
+    const ids = new Set<string>();
+    users.forEach((user) => ids.add(user.id));
+    setSelectedIds(ids);
+  };
+
+  const handleSelect = (id: string) => {
+    setSelectedIds((prev) => {
+      const ids = new Set(prev);
+      if (ids.has(id)) {
+        ids.delete(id);
+      } else {
+        ids.add(id);
+      }
+      return ids;
+    });
+  };
 
   const filteredUsers = useMemo(() => {
     if (!searchText) return users;
@@ -50,6 +75,13 @@ function App() {
         <Table className="p-20">
           <TableHeader className="bg-blue-500">
             <TableRow>
+              <TableHead>
+                <Checkbox
+                  onClick={handleSelectAll}
+                  checked={selectedIds.size === users.length}
+                  className="mx-2 justify-self-center border border-white"
+                />
+              </TableHead>
               <TableHead>Name</TableHead>
               <TableHead>Profession</TableHead>
               <TableHead>Company</TableHead>
@@ -58,7 +90,13 @@ function App() {
           </TableHeader>
           <TableBody>
             {filteredUsers.map((user) => (
-              <TableRow key={user.id}>
+              <TableRow key={user.id} onClick={() => handleSelect(user.id)}>
+                <TableCell>
+                  <Checkbox
+                    className="justify-self-center"
+                    checked={selectedIds.has(user.id)}
+                  />
+                </TableCell>
                 <TableCell>{user.name}</TableCell>
                 <TableCell>{user.profession}</TableCell>
                 <TableCell>{user.company}</TableCell>

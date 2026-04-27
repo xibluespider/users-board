@@ -1,5 +1,5 @@
 export interface User {
-  id?: string;
+  id: string;
   createdAt: string;
   name: string;
   profession: string;
