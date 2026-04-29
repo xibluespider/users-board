@@ -88,7 +88,7 @@ function App() {
 
   const handleExportClick = () => {
     if (selectedIds.size === 0) return;
-    const selectedUsers = users
+    const selectedUsers = filteredUsers
       .filter((user) => selectedIds.has(user.id))
       .sort((a, b) => a.name.localeCompare(b.name));
     handleExportExcel(selectedUsers);
