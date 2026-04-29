@@ -34,7 +34,7 @@ function App() {
 
   const handleSubmitClick = async (e: React.SubmitEvent<HTMLFormElement>) => {
     try {
-      setIsSubmitting((prev) => !prev);
+      setIsSubmitting(true);
       e.preventDefault();
       const formData = new FormData(e.currentTarget);
       const data = Object.fromEntries(formData.entries());
@@ -66,13 +66,13 @@ function App() {
         toast(error.message);
       }
     } finally {
-      setIsSubmitting((prev) => !prev);
+      setIsSubmitting(false);
     }
   };
 
   const handleDelete = async () => {
     try {
-      setIsDeleting((prev) => !prev);
+      setIsDeleting(true);
       await deleteUsers(selectedIds);
       const remainingUsers = users.filter((user) => !selectedIds.has(user.id));
       setUsers(remainingUsers);
@@ -82,7 +82,7 @@ function App() {
       }
     } finally {
       setSelectedIds(new Set());
-      setIsDeleting((prev) => !prev);
+      setIsDeleting(false);
     }
   };
 
@@ -136,7 +136,7 @@ function App() {
   };
 
   const handleFormCancelClick = () => {
-    setIsFormOpen((prev) => !prev);
+    setIsFormOpen(false);
     setEditingUser(null);
     setErrors({});
   };
