@@ -17,6 +17,7 @@ import { Checkbox } from "./shadcn/components/ui/checkbox";
 import { FloatingActionMenu } from "./components/FloatingActionMenu";
 import { AddUserForm } from "./components/AddUserForm";
 import { handleExportExcel } from "./exportExcel";
+import { Loading } from "./components/loading";
 
 function App() {
   const [users, setUsers] = useState<User[]>([]);
@@ -24,6 +25,7 @@ function App() {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [isFormOpen, setIsFormOpen] = useState<boolean>(false);
   const [errors, setErrors] = useState<FormErrors>({});
+  const [isPageLoading, setIsPageLoading] = useState<boolean>(true);
 
   const handleSubmitClick = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -96,11 +98,17 @@ function App() {
 
   useEffect(() => {
     const appEffect = async () => {
+      setIsPageLoading(true);
       const usersList = await getUsers();
       setUsers(usersList);
+      setIsPageLoading(false);
     };
     appEffect();
   }, []);
+
+  if (isPageLoading) {
+    return <Loading />;
+  }
 
   return (
     <div className="mb-10 flex h-full w-full flex-col space-y-5 p-5">
