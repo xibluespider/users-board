@@ -55,12 +55,12 @@ export function UserEntryForm({
                 defaultValue={editingUser?.name ?? ""}
                 required
               />
+              <FieldError>
+                {errors?.name
+                  ? errors.name.map((ierror, i) => <p key={i}>{ierror}</p>)
+                  : null}
+              </FieldError>
             </Field>
-            <FieldError>
-              {errors?.name
-                ? errors.name.map((ierror, i) => <p key={i}>{ierror}</p>)
-                : null}
-            </FieldError>
             <Field>
               <Label htmlFor="profession">Profession</Label>
               <Input
