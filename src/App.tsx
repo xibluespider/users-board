@@ -78,6 +78,7 @@ function App() {
       setUsers(remainingUsers);
     } catch (error: unknown) {
       if (error instanceof AppError) {
+        toast("One or more operations failed.");
         toast(error.message);
       }
     } finally {
