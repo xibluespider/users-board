@@ -14,10 +14,12 @@ import {
 } from "@/shadcn/components/ui/table";
 import { Input } from "./shadcn/components/ui/input";
 import { Checkbox } from "./shadcn/components/ui/checkbox";
+import { toast } from "sonner";
 import { FloatingActionMenu } from "./components/FloatingActionMenu";
 import { AddUserForm } from "./components/AddUserForm";
 import { handleExportExcel } from "./exportExcel";
 import { Loading } from "./components/loading";
+import { AppError } from "./AppError";
 
 function App() {
   const [users, setUsers] = useState<User[]>([]);
@@ -30,32 +32,46 @@ function App() {
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   const handleSubmitClick = async (e: React.SubmitEvent<HTMLFormElement>) => {
-    setIsSubmitting((prev) => !prev);
-    e.preventDefault();
-    const formData = new FormData(e.currentTarget);
-    const data = Object.fromEntries(formData.entries());
-    const result = UserSchema.safeParse(data);
+    try {
+      setIsSubmitting((prev) => !prev);
+      e.preventDefault();
+      const formData = new FormData(e.currentTarget);
+      const data = Object.fromEntries(formData.entries());
+      const result = UserSchema.safeParse(data);
 
-    if (!result.success) {
-      const formattedErrors = z.flattenError(result.error).fieldErrors;
-      setErrors(formattedErrors);
-      return;
+      if (!result.success) {
+        const formattedErrors = z.flattenError(result.error).fieldErrors;
+        setErrors(formattedErrors);
+        return;
+      }
+      setErrors({});
+
+      const newUser: User = await addUser(result.data);
+      setUsers((prev) => [...prev, newUser]);
+    } catch (error: unknown) {
+      if (error instanceof AppError) {
+        toast(error.message);
+      }
+    } finally {
+      setIsSubmitting((prev) => !prev);
+      setIsFormOpen((prev) => !prev);
     }
-    setErrors({});
-
-    const newUser: User = await addUser(result.data);
-    setUsers((prev) => [...prev, newUser]);
-    setIsFormOpen((prev) => !prev);
-    setIsSubmitting((prev) => !prev);
   };
 
   const handleDelete = async () => {
-    setIsDeleting((prev) => !prev);
-    await deleteUsers(selectedIds);
-    const remainingUsers = users.filter((user) => !selectedIds.has(user.id));
-    setSelectedIds(new Set());
-    setUsers(remainingUsers);
-    setIsDeleting((prev) => !prev);
+    try {
+      setIsDeleting((prev) => !prev);
+      await deleteUsers(selectedIds);
+      const remainingUsers = users.filter((user) => !selectedIds.has(user.id));
+      setUsers(remainingUsers);
+    } catch (error: unknown) {
+      if (error instanceof AppError) {
+        toast(error.message);
+      }
+    } finally {
+      setSelectedIds(new Set());
+      setIsDeleting((prev) => !prev);
+    }
   };
 
   const handleExportClick = () => {
@@ -104,10 +120,17 @@ function App() {
 
   useEffect(() => {
     const appEffect = async () => {
-      setIsPageLoading(true);
-      const usersList = await getUsers();
-      setUsers(usersList);
-      setIsPageLoading(false);
+      try {
+        setIsPageLoading(true);
+        const usersList = await getUsers();
+        setUsers(usersList);
+      } catch (error: unknown) {
+        if (error instanceof AppError) {
+          toast(error.message);
+        }
+      } finally {
+        setIsPageLoading(false);
+      }
     };
     appEffect();
   }, []);
