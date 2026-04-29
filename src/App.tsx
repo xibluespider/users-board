@@ -101,7 +101,7 @@ function App() {
     }
 
     const ids = new Set<string>();
-    users.forEach((user) => ids.add(user.id));
+    filteredUsers.forEach((user) => ids.add(user.id));
     setSelectedIds(ids);
   };
 
@@ -191,7 +191,7 @@ function App() {
               <TableHead>
                 <Checkbox
                   onClick={handleSelectAll}
-                  checked={selectedIds.size === users.length}
+                  checked={selectedIds.size === filteredUsers.length}
                   className="mx-2 justify-self-center border border-white"
                 />
               </TableHead>
