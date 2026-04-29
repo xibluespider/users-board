@@ -185,11 +185,12 @@ function App() {
         onChange={(e) => setSearchText(e.target.value)}
       />
       {filteredUsers.length !== 0 ? (
-        <Table className="p-20">
+        <Table className="p-20" aria-label="Users table">
           <TableHeader className="bg-blue-500">
             <TableRow>
               <TableHead>
                 <Checkbox
+                  aria-label="Select all users"
                   onClick={handleSelectAll}
                   checked={selectedIds.size === filteredUsers.length}
                   className="mx-2 justify-self-center border border-white"
@@ -205,12 +206,20 @@ function App() {
             {filteredUsers.map((user) => (
               <TableRow
                 key={user.id}
+                tabIndex={0}
                 onClick={() => handleSelect(user.id)}
                 onDoubleClick={() => handleRowEditClick(user)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    handleSelect(user.id);
+                  }
+                }}
                 className="cursor-pointer"
               >
                 <TableCell>
                   <Checkbox
+                    aria-label={`Select ${user.name}`}
                     className="justify-self-center"
                     checked={selectedIds.has(user.id)}
                   />
