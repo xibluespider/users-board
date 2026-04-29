@@ -1,4 +1,5 @@
 import type { FormErrors } from "@/form.schema";
+import type { User } from "@/types";
 import { Button } from "@/shadcn/components/ui/button";
 import {
   Dialog,
@@ -12,21 +13,26 @@ import { Field, FieldError, FieldGroup } from "@/shadcn/components/ui/field";
 import { Input } from "@/shadcn/components/ui/input";
 import { Label } from "@/shadcn/components/ui/label";
 
-interface AddUserFormProps {
+interface UserEntryFormProps {
   isFormOpen: boolean;
   errors: FormErrors;
   handleSubmitClick: (e: React.SubmitEvent<HTMLFormElement>) => Promise<void>;
   handleCancelClick: () => void;
   isSubmitting: boolean;
+  editingUser: User | null;
 }
 
-export function AddUserForm({
+export function UserEntryForm({
   isFormOpen,
   errors,
   handleSubmitClick,
   handleCancelClick,
   isSubmitting,
-}: AddUserFormProps) {
+  editingUser,
+}: UserEntryFormProps) {
+  const isEditMode = !!editingUser;
+  const formTitle = isEditMode ? "Edit User" : "Add User";
+
   return (
     <Dialog open={isFormOpen}>
       <DialogContent
@@ -35,7 +41,7 @@ export function AddUserForm({
         aria-describedby={undefined}
       >
         <DialogHeader>
-          <DialogTitle>Add User</DialogTitle>
+          <DialogTitle>{formTitle}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmitClick}>
           <FieldGroup>
@@ -46,6 +52,7 @@ export function AddUserForm({
                 name="name"
                 autoComplete="off"
                 autoCorrect="off"
+                defaultValue={editingUser?.name ?? ""}
                 required
               />
             </Field>
@@ -61,6 +68,7 @@ export function AddUserForm({
                 name="profession"
                 autoComplete="off"
                 autoCorrect="off"
+                defaultValue={editingUser?.profession ?? ""}
                 required
               />
               <FieldError>
@@ -78,6 +86,7 @@ export function AddUserForm({
                 name="company"
                 autoComplete="off"
                 autoCorrect="off"
+                defaultValue={editingUser?.company ?? ""}
                 required
               />
               <FieldError>
@@ -93,6 +102,7 @@ export function AddUserForm({
                 name="location"
                 autoComplete="off"
                 autoCorrect="off"
+                defaultValue={editingUser?.location ?? ""}
               />
               <FieldError>
                 {errors?.location
@@ -101,7 +111,9 @@ export function AddUserForm({
               </FieldError>
             </Field>
             <DialogFooter>
-              <Button disabled={isSubmitting}>Save</Button>
+              <Button disabled={isSubmitting}>
+                {isEditMode ? "Update" : "Save"}
+              </Button>
               <DialogClose asChild>
                 <Button
                   onClick={handleCancelClick}

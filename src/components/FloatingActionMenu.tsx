@@ -12,6 +12,7 @@ interface FloatingActionMenuProps {
   rowsSelectedCount: number;
   isDeleting: boolean;
   handleAddClick: () => void;
+  handleEditClick: () => void;
   handleDeleteClick: () => void;
   handleExportClick: () => void;
 }
@@ -19,6 +20,7 @@ interface FloatingActionMenuProps {
 export function FloatingActionMenu({
   rowsSelectedCount,
   handleAddClick,
+  handleEditClick,
   handleDeleteClick,
   handleExportClick,
   isDeleting,
@@ -32,7 +34,11 @@ export function FloatingActionMenu({
         <Button onClick={handleAddClick} className="h-10 w-10">
           <AddIcon className="size-5" />
         </Button>
-        <Button className="h-10 w-10">
+        <Button
+          className="h-10 w-10"
+          disabled={rowsSelectedCount !== 1}
+          onClick={handleEditClick}
+        >
           <UpdateIcon className="size-5" />
         </Button>
         <Button

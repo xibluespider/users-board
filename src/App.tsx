@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { User } from "./types";
-import { addUser, deleteUsers, getUsers } from "./api";
+import { addUser, deleteUsers, editUser, getUsers } from "./api";
 import { UserSchema, type FormErrors } from "./form.schema";
 import z from "zod";
 
@@ -16,7 +16,7 @@ import { Input } from "./shadcn/components/ui/input";
 import { Checkbox } from "./shadcn/components/ui/checkbox";
 import { toast } from "sonner";
 import { FloatingActionMenu } from "./components/FloatingActionMenu";
-import { AddUserForm } from "./components/AddUserForm";
+import { UserEntryForm } from "./components/UserEntryForm";
 import { handleExportExcel } from "./exportExcel";
 import { Loading } from "./components/loading";
 import { AppError } from "./AppError";
@@ -30,6 +30,7 @@ function App() {
   const [isPageLoading, setIsPageLoading] = useState<boolean>(true);
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [editingUser, setEditingUser] = useState<User | null>(null);
 
   const handleSubmitClick = async (e: React.SubmitEvent<HTMLFormElement>) => {
     try {
@@ -46,15 +47,26 @@ function App() {
       }
       setErrors({});
 
-      const newUser: User = await addUser(result.data);
-      setUsers((prev) => [...prev, newUser]);
+      if (editingUser) {
+        const updatedUser: User = await editUser(editingUser.id, result.data);
+        setUsers((prev) =>
+          prev.map((user) => (user.id === editingUser.id ? updatedUser : user)),
+        );
+        toast.success("User updated successfully");
+      } else {
+        const newUser: User = await addUser(result.data);
+        setUsers((prev) => [...prev, newUser]);
+        toast.success("User added successfully");
+      }
+
+      setIsFormOpen(false);
+      setEditingUser(null);
     } catch (error: unknown) {
       if (error instanceof AppError) {
         toast(error.message);
       }
     } finally {
       setIsSubmitting((prev) => !prev);
-      setIsFormOpen((prev) => !prev);
     }
   };
 
@@ -103,6 +115,30 @@ function App() {
       }
       return ids;
     });
+  };
+
+  const handleAddClick = () => {
+    setEditingUser(null);
+    setErrors({});
+    setIsFormOpen(true);
+  };
+
+  const handleRowEditClick = (user: User) => {
+    setEditingUser(user);
+    setErrors({});
+    setIsFormOpen(true);
+  };
+
+  const handleFabEditClick = () => {
+    const selectedUser = users.find((user) => selectedIds.has(user.id));
+    if (!selectedUser) return;
+    handleRowEditClick(selectedUser);
+  };
+
+  const handleFormCancelClick = () => {
+    setIsFormOpen((prev) => !prev);
+    setEditingUser(null);
+    setErrors({});
   };
 
   const filteredUsers = useMemo(() => {
@@ -167,7 +203,12 @@ function App() {
           </TableHeader>
           <TableBody>
             {filteredUsers.map((user) => (
-              <TableRow key={user.id} onClick={() => handleSelect(user.id)}>
+              <TableRow
+                key={user.id}
+                onClick={() => handleSelect(user.id)}
+                onDoubleClick={() => handleRowEditClick(user)}
+                className="cursor-pointer"
+              >
                 <TableCell>
                   <Checkbox
                     className="justify-self-center"
@@ -187,17 +228,19 @@ function App() {
       <FloatingActionMenu
         rowsSelectedCount={selectedIds.size}
         isDeleting={isDeleting}
-        handleAddClick={() => setIsFormOpen((prev) => !prev)}
+        handleAddClick={handleAddClick}
+        handleEditClick={handleFabEditClick}
         handleExportClick={handleExportClick}
         handleDeleteClick={handleDelete}
       />
 
-      <AddUserForm
+      <UserEntryForm
         isFormOpen={isFormOpen}
         errors={errors}
-        handleCancelClick={() => setIsFormOpen((prev) => !prev)}
+        handleCancelClick={handleFormCancelClick}
         handleSubmitClick={handleSubmitClick}
         isSubmitting={isSubmitting}
+        editingUser={editingUser}
       />
     </div>
   );

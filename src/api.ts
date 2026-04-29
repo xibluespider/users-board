@@ -48,3 +48,24 @@ export async function addUser(payload: UserPayloadSchema): Promise<User> {
     throw new AppError("Something went wrong. Try again later.");
   }
 }
+
+export async function editUser(
+  id: string,
+  payload: UserPayloadSchema,
+): Promise<User> {
+  try {
+    const response = await fetch(`${apiUrl}/${id}`, {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!response.ok) {
+      throw new AppError("Server Side Issue. Try again later.");
+    }
+    const updatedUser = await response.json();
+    return updatedUser;
+  } catch (error) {
+    if (error instanceof AppError) throw error;
+    throw new AppError("Something went wrong. Try again later.");
+  }
+}
