@@ -26,13 +26,7 @@ import {
 } from "@/shadcn/components/ui/dialog";
 import { Field, FieldError, FieldGroup } from "./shadcn/components/ui/field";
 import { Label } from "./shadcn/components/ui/label";
-import {
-  FileSpreadsheet as ExportIcon,
-  Trash as DeleteIcon,
-  Menu as MenuIcon,
-  SquarePen as UpdateIcon,
-  Plus as AddIcon,
-} from "lucide-react";
+import { FloatingActionMenu } from "./components/FloatingActionMenu";
 
 function App() {
   const [users, setUsers] = useState<User[]>([]);
@@ -172,40 +166,12 @@ function App() {
         </Table>
       ) : null}
 
-      <div id="fab-container" className="group fixed right-6 bottom-6 z-50">
-        <div
-          id="fab-menu"
-          className="invisible mb-3 flex scale-95 flex-col items-center space-y-2 opacity-0 transition-all duration-200 group-hover:visible group-hover:scale-100 group-hover:opacity-100"
-        >
-          <Button
-            onClick={() => setIsFormOpen((prev) => !prev)}
-            className="h-10 w-10"
-          >
-            <AddIcon className="size-5" />
-          </Button>
-          <Button className="h-10 w-10">
-            <UpdateIcon className="size-5" />
-          </Button>
-          <Button
-            className="h-10 w-10"
-            disabled={selectedIds.size === 0}
-            onClick={handleDelete}
-          >
-            <DeleteIcon className="size-5" />
-          </Button>
-          <Button
-            className="h-10 w-10"
-            disabled={selectedIds.size === 0}
-            onClick={handleExportExcel}
-          >
-            <ExportIcon className="size-5" />
-          </Button>
-        </div>
-
-        <Button id="fab-trigger" size="icon" className="h-14 w-14">
-          <MenuIcon className="size-5" />
-        </Button>
-      </div>
+      <FloatingActionMenu
+        rowsSelectedCount={selectedIds.size}
+        handleAddClick={() => setIsFormOpen((prev) => !prev)}
+        handleExportClick={handleExportExcel}
+        handleDeleteClick={handleDelete}
+      />
 
       <Dialog open={isFormOpen}>
         <DialogContent
