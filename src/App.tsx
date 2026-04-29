@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { User } from "./types";
 import { addUser, deleteUsers, getUsers } from "./api";
-import * as xlsx from "xlsx";
 import { UserSchema, type FormErrors } from "./form.schema";
 import z from "zod";
 
@@ -17,6 +16,7 @@ import { Input } from "./shadcn/components/ui/input";
 import { Checkbox } from "./shadcn/components/ui/checkbox";
 import { FloatingActionMenu } from "./components/FloatingActionMenu";
 import { AddUserForm } from "./components/AddUserForm";
+import { handleExportExcel } from "./exportExcel";
 
 function App() {
   const [users, setUsers] = useState<User[]>([]);
@@ -50,21 +50,12 @@ function App() {
     setUsers(remainingUsers);
   };
 
-  const handleExportExcel = () => {
+  const handleExportClick = () => {
     if (selectedIds.size === 0) return;
     const selectedUsers = users
       .filter((user) => selectedIds.has(user.id))
       .sort((a, b) => a.name.localeCompare(b.name));
-    const excelData = selectedUsers.map((user) => ({
-      Name: user.name,
-      Profession: user.profession,
-      Company: user.company,
-      Location: user.location,
-    }));
-    const worksheet = xlsx.utils.json_to_sheet(excelData);
-    const workbook = xlsx.utils.book_new();
-    xlsx.utils.book_append_sheet(workbook, worksheet, "worksheet");
-    xlsx.writeFile(workbook, "workbook.xlsx");
+    handleExportExcel(selectedUsers);
   };
 
   const handleSelectAll = () => {
@@ -159,7 +150,7 @@ function App() {
       <FloatingActionMenu
         rowsSelectedCount={selectedIds.size}
         handleAddClick={() => setIsFormOpen((prev) => !prev)}
-        handleExportClick={handleExportExcel}
+        handleExportClick={handleExportClick}
         handleDeleteClick={handleDelete}
       />
 
