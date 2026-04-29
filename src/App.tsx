@@ -26,8 +26,11 @@ function App() {
   const [isFormOpen, setIsFormOpen] = useState<boolean>(false);
   const [errors, setErrors] = useState<FormErrors>({});
   const [isPageLoading, setIsPageLoading] = useState<boolean>(true);
+  const [isDeleting, setIsDeleting] = useState<boolean>(false);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   const handleSubmitClick = async (e: React.SubmitEvent<HTMLFormElement>) => {
+    setIsSubmitting((prev) => !prev);
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
     const data = Object.fromEntries(formData.entries());
@@ -43,13 +46,16 @@ function App() {
     const newUser: User = await addUser(result.data);
     setUsers((prev) => [...prev, newUser]);
     setIsFormOpen((prev) => !prev);
+    setIsSubmitting((prev) => !prev);
   };
 
   const handleDelete = async () => {
+    setIsDeleting((prev) => !prev);
     await deleteUsers(selectedIds);
     const remainingUsers = users.filter((user) => !selectedIds.has(user.id));
     setSelectedIds(new Set());
     setUsers(remainingUsers);
+    setIsDeleting((prev) => !prev);
   };
 
   const handleExportClick = () => {
@@ -157,6 +163,7 @@ function App() {
 
       <FloatingActionMenu
         rowsSelectedCount={selectedIds.size}
+        isDeleting={isDeleting}
         handleAddClick={() => setIsFormOpen((prev) => !prev)}
         handleExportClick={handleExportClick}
         handleDeleteClick={handleDelete}
@@ -167,6 +174,7 @@ function App() {
         errors={errors}
         handleCancelClick={() => setIsFormOpen((prev) => !prev)}
         handleSubmitClick={handleSubmitClick}
+        isSubmitting={isSubmitting}
       />
     </div>
   );

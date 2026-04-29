@@ -17,6 +17,7 @@ interface AddUserFormProps {
   errors: FormErrors;
   handleSubmitClick: (e: React.SubmitEvent<HTMLFormElement>) => Promise<void>;
   handleCancelClick: () => void;
+  isSubmitting: boolean;
 }
 
 export function AddUserForm({
@@ -24,6 +25,7 @@ export function AddUserForm({
   errors,
   handleSubmitClick,
   handleCancelClick,
+  isSubmitting,
 }: AddUserFormProps) {
   return (
     <Dialog open={isFormOpen}>
@@ -99,9 +101,13 @@ export function AddUserForm({
               </FieldError>
             </Field>
             <DialogFooter>
-              <Button>Save</Button>
+              <Button disabled={isSubmitting}>Save</Button>
               <DialogClose asChild>
-                <Button onClick={handleCancelClick} variant="outline">
+                <Button
+                  onClick={handleCancelClick}
+                  variant="outline"
+                  disabled={isSubmitting}
+                >
                   Cancel
                 </Button>
               </DialogClose>

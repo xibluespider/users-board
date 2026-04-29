@@ -10,6 +10,7 @@ import {
 
 interface FloatingActionMenuProps {
   rowsSelectedCount: number;
+  isDeleting: boolean;
   handleAddClick: () => void;
   handleDeleteClick: () => void;
   handleExportClick: () => void;
@@ -20,6 +21,7 @@ export function FloatingActionMenu({
   handleAddClick,
   handleDeleteClick,
   handleExportClick,
+  isDeleting,
 }: FloatingActionMenuProps) {
   return (
     <div id="fab-container" className="group fixed right-6 bottom-6 z-50">
@@ -35,7 +37,7 @@ export function FloatingActionMenu({
         </Button>
         <Button
           className="h-10 w-10"
-          disabled={rowsSelectedCount === 0}
+          disabled={rowsSelectedCount === 0 || isDeleting}
           onClick={handleDeleteClick}
         >
           <DeleteIcon className="size-5" />
