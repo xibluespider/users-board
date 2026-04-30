@@ -35,7 +35,7 @@ export async function addUser(payload: UserPayloadSchema): Promise<User> {
   try {
     const response = await fetch(apiUrl, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
     if (!response.ok) {
@@ -56,7 +56,7 @@ export async function editUser(
   try {
     const response = await fetch(`${apiUrl}/${id}`, {
       method: "PUT",
-      headers: { "content-type": "application/json" },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
     if (!response.ok) {
