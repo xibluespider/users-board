@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { User } from "./types";
 import { addUser, deleteUsers, editUser, getUsers } from "./api";
 import { UserSchema, type FormErrors } from "./form.schema";
@@ -106,7 +106,7 @@ function App() {
     setSelectedIds(ids);
   };
 
-  const handleSelect = (id: string) => {
+  const handleSelect = useCallback((id: string) => {
     setSelectedIds((prev) => {
       const ids = new Set(prev);
       if (ids.has(id)) {
@@ -116,19 +116,19 @@ function App() {
       }
       return ids;
     });
-  };
+  }, []);
 
-  const handleAddClick = () => {
+  const handleAddClick = useCallback(() => {
     setEditingUser(null);
     setErrors({});
     setIsFormOpen(true);
-  };
+  }, []);
 
-  const handleRowEditClick = (user: User) => {
+  const handleRowEditClick = useCallback((user: User) => {
     setEditingUser(user);
     setErrors({});
     setIsFormOpen(true);
-  };
+  }, []);
 
   const handleFabEditClick = () => {
     const selectedUser = users.find((user) => selectedIds.has(user.id));
@@ -136,11 +136,11 @@ function App() {
     handleRowEditClick(selectedUser);
   };
 
-  const handleFormCancelClick = () => {
+  const handleFormCancelClick = useCallback(() => {
     setIsFormOpen(false);
     setEditingUser(null);
     setErrors({});
-  };
+  }, []);
 
   const filteredUsers = useMemo(() => {
     if (!searchText) return users;
