@@ -12,8 +12,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/shadcn/components/ui/table";
-import { Input } from "./shadcn/components/ui/input";
-import { Checkbox } from "./shadcn/components/ui/checkbox";
+import { Input } from "@/shadcn/components/ui/input";
+import { Checkbox } from "@/shadcn/components/ui/checkbox";
 import { toast } from "sonner";
 import { FloatingActionMenu } from "./components/FloatingActionMenu";
 import { UserEntryForm } from "./components/UserEntryForm";
